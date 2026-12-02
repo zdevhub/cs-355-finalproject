@@ -24,7 +24,26 @@ void close_screen(void)
 {
     endwin();
 }
+void draw_border(void)
+{
+    attron(COLOR_PAIR(3));
 
+    mvaddch(0, 0, '+');
+    mvaddch(0, BOARD_W + 1, '+');
+    mvaddch(BOARD_H + 1, 0, '+');
+    mvaddch(BOARD_H + 1, BOARD_W + 1, '+');
+
+    for (int x = 1; x <= BOARD_W; x++) {
+        mvaddch(0, x, '-');
+        mvaddch(BOARD_H + 1, x, '-');
+    }
+    for (int y = 1; y <= BOARD_H; y++) {
+        mvaddch(y, 0, '|');
+        mvaddch(y, BOARD_W + 1, '|');
+    }
+
+    attroff(COLOR_PAIR(3));
+}
     
     
     
