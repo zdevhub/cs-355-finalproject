@@ -79,6 +79,7 @@ void init_game(Game *g)
 ////// Game draw and screen functions //////
 
 void draw_game(const Game *g)
+
 {
     erase();
     draw_border();
@@ -126,4 +127,27 @@ void move_snake(Snake *s, Point head, int grow)
         s->body[i] = s->body[i - 1];
 
     s->body[0] = head;
+}
+
+////// Game tick functions //////
+
+void update_game(Game *g)
+{
+    Point head = next_head(&g->snake);
+    int eating = (head.x == g->food.x && head.y == g->food.y);
+
+    if (hits_wall(head) || hits_self(&g->snake, head, eating)) {
+        g->game_over = 1;
+        return;
+    }
+
+    move_snake(&g->snake, head, eating);
+
+    if (eating) {
+        g->score += 10;
+        if (g->delay > MIN_DELAY)
+            g->delay -= 5;
+        if (g->snake.length < MAX_LEN)
+            place_food(g);
+    }
 }
