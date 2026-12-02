@@ -31,3 +31,47 @@ typedef struct {
     int paused;
     int quit;
 } Game;
+
+////////// Food drop/set up new game //////////
+
+int on_snake(const Snake *s, int x, int y)
+{
+    for (int i = 0; i < s->length; i++) {
+        if (s->body[i].x == x && s->body[i].y == y)
+            return 1;
+    }
+    return 0;
+}
+
+void place_food(Game *g)
+{
+    int x, y;
+    do {
+        x = rand() % BOARD_W;
+        y = rand() % BOARD_H;
+    } while (on_snake(&g->snake, x, y));
+
+    g->food.x = x;
+    g->food.y = y;
+}
+
+void init_game(Game *g)
+{
+    g->snake.length = START_LEN;
+    g->snake.dir = RIGHT;
+
+    int cx = BOARD_W / 2;
+    int cy = BOARD_H / 2;
+    for (int i = 0; i < START_LEN; i++) {
+        g->snake.body[i].x = cx - i;
+        g->snake.body[i].y = cy;
+    }
+
+    g->score = 0;
+    g->delay = START_DELAY;
+    g->game_over = 0;
+    g->paused = 0;
+    g->quit = 0;
+
+    place_food(g);
+}
