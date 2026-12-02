@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "lldb",
+      "request": "launch",
+      "args": [],
+      "cwd": "/Users/noneurdarnbuisness/Documents/CS-355/week1",
+      "program": "/Users/noneurdarnbuisness/Documents/CS-355/week1/build/Debug/outDebug"
+    }
+  ]
+}
