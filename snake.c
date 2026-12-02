@@ -45,12 +45,28 @@ void draw_border(void)
     attroff(COLOR_PAIR(3));
 }
     
+void handle_input(Game *g)
+{
+    int ch = getch();
+    if (ch == ERR)
+        return;
+
+    Direction d = g->snake.dir;
+
+    switch (ch) {
+        case KEY_UP:    case 'w': case 'W': if (d != DOWN)  g->snake.dir = UP;    break;
+        case KEY_DOWN:  case 's': case 'S': if (d != UP)    g->snake.dir = DOWN;  break;
+        case KEY_LEFT:  case 'a': case 'A': if (d != RIGHT) g->snake.dir = LEFT;  break;
+        case KEY_RIGHT: case 'd': case 'D': if (d != LEFT)  g->snake.dir = RIGHT; break;
+        case 'p': case 'P': g->paused = !g->paused; break;
+        case 'q': case 'Q': g->quit = 1; break;
+    }
+
+    /* drop any extra keys so presses don't stack up */
+    flushinp();
+}    
     
     
-    
-    
-    
-    
-    
+   
     return 0;
 }
