@@ -75,3 +75,29 @@ void init_game(Game *g)
 
     place_food(g);
 }
+
+////// Game draw and screen functions //////
+
+void draw_game(const Game *g)
+{
+    erase();
+    draw_border();
+
+    attron(COLOR_PAIR(2));
+    mvaddch(g->food.y + 1, g->food.x + 1, '*');
+    attroff(COLOR_PAIR(2));
+
+    attron(COLOR_PAIR(1));
+    for (int i = 0; i < g->snake.length; i++) {
+        char c = (i == 0) ? '@' : 'o';
+        mvaddch(g->snake.body[i].y + 1, g->snake.body[i].x + 1, c);
+    }
+    attroff(COLOR_PAIR(1));
+
+    attron(COLOR_PAIR(3));
+    mvprintw(BOARD_H + 2, 0, "Score: %d   Length: %d", g->score, g->snake.length);
+    mvprintw(BOARD_H + 3, 0, "Arrows/WASD move  P pause  Q quit");
+    attroff(COLOR_PAIR(3));
+
+    refresh();
+}
