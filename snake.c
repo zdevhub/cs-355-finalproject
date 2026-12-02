@@ -101,3 +101,29 @@ void draw_game(const Game *g)
 
     refresh();
 }
+
+//// Body shift/head shift
+
+Point next_head(const Snake *s)
+{
+    Point p = s->body[0];
+    switch (s->dir) {
+        case UP:    p.y--; break;
+        case DOWN:  p.y++; break;
+        case LEFT:  p.x--; break;
+        case RIGHT: p.x++; break;
+    }
+    return p;
+}
+
+/* grow = 1 keeps the tail where it was, so the snake gets one longer */
+void move_snake(Snake *s, Point head, int grow)
+{
+    if (grow && s->length < MAX_LEN)
+        s->length++;
+
+    for (int i = s->length - 1; i > 0; i--)
+        s->body[i] = s->body[i - 1];
+
+    s->body[0] = head;
+}
