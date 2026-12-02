@@ -65,7 +65,24 @@ void handle_input(Game *g)
     /* drop any extra keys so presses don't stack up */
     flushinp();
 }    
-    
+
+int hits_wall(Point p)
+{
+    return p.x < 0 || p.x >= BOARD_W || p.y < 0 || p.y >= BOARD_H;
+}
+
+int hits_self(const Snake *s, Point p, int grow)
+{
+    /* if we're not growing, the tail moves out of the way this tick */
+    int check_len = grow ? s->length : s->length - 1;
+
+    for (int i = 0; i < check_len; i++) {
+        if (s->body[i].x == p.x && s->body[i].y == p.y)
+            return 1;
+    }
+    return 0;
+}
+
     
    
     return 0;
