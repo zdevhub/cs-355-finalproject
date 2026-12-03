@@ -6,8 +6,13 @@
       "type": "lldb",
       "request": "launch",
       "args": [],
+<<<<<<< HEAD
       "cwd": "/Users/noneurdarnbuisness/Documents/CS-355",
       "program": "/Users/noneurdarnbuisness/Documents/CS-355/build/Debug/outDebug"
+=======
+      "cwd": "/Users/noneurdarnbuisness/Documents/CS-355/week1",
+      "program": "/Users/noneurdarnbuisness/Documents/CS-355/week1/build/Debug/outDebug"
+>>>>>>> origin/Z-Branch
     }
   ]
 }
