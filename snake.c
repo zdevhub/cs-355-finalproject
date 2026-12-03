@@ -83,6 +83,12 @@ typedef struct {
     int quit;
 } Game;
 
+void handle_input(Game *g);
+int hits_wall(Point p);
+int hits_self(const Snake *s, Point p, int grow);
+void draw_paused(void);
+int game_over_screen(const Game *g);
+
 ////////// Food drop/set up new game //////////
 
 int on_snake(const Snake *s, int x, int y)
@@ -238,6 +244,9 @@ int main(void)
     }
 
     close_screen();
+    return 0;
+}
+
 void handle_input(Game *g)
 {
     int ch = getch();
