@@ -1,5 +1,13 @@
-#include <stdio.h>
+#include <ncurses.h>
+#include <stdlib.h>
+#include <time.h>
 
+#define BOARD_W     40
+#define BOARD_H     20
+#define MAX_LEN     (BOARD_W * BOARD_H)
+#define START_LEN   3
+#define START_DELAY 150   /* ms per tick */
+#define MIN_DELAY   50
 
 int main(){
     
@@ -52,5 +60,183 @@ void draw_border(void)
     
     
     
+typedef enum { UP, DOWN, LEFT, RIGHT } Direction;
+
+typedef struct {
+    int x;
+    int y;
+} Point;
+
+typedef struct {
+    Point body[MAX_LEN];   /* body[0] is the head */
+    int length;
+    Direction dir;
+} Snake;
+
+typedef struct {
+    Snake snake;
+    Point food;
+    int score;
+    int delay;
+    int game_over;
+    int paused;
+    int quit;
+} Game;
+
+////////// Food drop/set up new game //////////
+
+int on_snake(const Snake *s, int x, int y)
+{
+    for (int i = 0; i < s->length; i++) {
+        if (s->body[i].x == x && s->body[i].y == y)
+            return 1;
+    }
+    return 0;
+}
+
+void place_food(Game *g)
+{
+    int x, y;
+    do {
+        x = rand() % BOARD_W;
+        y = rand() % BOARD_H;
+    } while (on_snake(&g->snake, x, y));
+
+    g->food.x = x;
+    g->food.y = y;
+}
+
+void init_game(Game *g)
+{
+    g->snake.length = START_LEN;
+    g->snake.dir = RIGHT;
+
+    int cx = BOARD_W / 2;
+    int cy = BOARD_H / 2;
+    for (int i = 0; i < START_LEN; i++) {
+        g->snake.body[i].x = cx - i;
+        g->snake.body[i].y = cy;
+    }
+
+    g->score = 0;
+    g->delay = START_DELAY;
+    g->game_over = 0;
+    g->paused = 0;
+    g->quit = 0;
+
+    place_food(g);
+}
+
+////// Game draw and screen functions //////
+
+void draw_game(const Game *g)
+
+{
+    erase();
+    draw_border();
+
+    attron(COLOR_PAIR(2));
+    mvaddch(g->food.y + 1, g->food.x + 1, '*');
+    attroff(COLOR_PAIR(2));
+
+    attron(COLOR_PAIR(1));
+    for (int i = 0; i < g->snake.length; i++) {
+        char c = (i == 0) ? '@' : 'o';
+        mvaddch(g->snake.body[i].y + 1, g->snake.body[i].x + 1, c);
+    }
+    attroff(COLOR_PAIR(1));
+
+    attron(COLOR_PAIR(3));
+    mvprintw(BOARD_H + 2, 0, "Score: %d   Length: %d", g->score, g->snake.length);
+    mvprintw(BOARD_H + 3, 0, "Arrows/WASD move  P pause  Q quit");
+    attroff(COLOR_PAIR(3));
+
+    refresh();
+}
+
+//// Body shift/head shift
+
+Point next_head(const Snake *s)
+{
+    Point p = s->body[0];
+    switch (s->dir) {
+        case UP:    p.y--; break;
+        case DOWN:  p.y++; break;
+        case LEFT:  p.x--; break;
+        case RIGHT: p.x++; break;
+    }
+    return p;
+}
+
+/* grow = 1 keeps the tail where it was, so the snake gets one longer */
+void move_snake(Snake *s, Point head, int grow)
+{
+    if (grow && s->length < MAX_LEN)
+        s->length++;
+
+    for (int i = s->length - 1; i > 0; i--)
+        s->body[i] = s->body[i - 1];
+
+    s->body[0] = head;
+}
+
+////// Game tick functions //////
+
+void update_game(Game *g)
+{
+    Point head = next_head(&g->snake);
+    int eating = (head.x == g->food.x && head.y == g->food.y);
+
+    if (hits_wall(head) || hits_self(&g->snake, head, eating)) {
+        g->game_over = 1;
+        return;
+    }
+
+    move_snake(&g->snake, head, eating);
+
+    if (eating) {
+        g->score += 10;
+        if (g->delay > MIN_DELAY)
+            g->delay -= 5;
+        if (g->snake.length < MAX_LEN)
+            place_food(g);
+    }
+}
+
+////// Main loop and input handling //////
+
+int main(void)
+{
+    srand((unsigned)time(NULL));
+    init_screen();
+
+    Game g;
+    int play = 1;
+
+    while (play) {
+        init_game(&g);
+
+        while (!g.game_over && !g.quit) {
+            handle_input(&g);
+
+            if (g.paused) {
+                draw_game(&g);
+                draw_paused();
+                napms(100);
+                continue;
+            }
+
+            update_game(&g);
+            draw_game(&g);
+            napms(g.delay);
+        }
+
+        if (g.quit)
+            play = 0;
+        else
+            play = game_over_screen(&g);
+    }
+
+    close_screen();
     return 0;
 }
