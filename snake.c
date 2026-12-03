@@ -18,6 +18,7 @@
     noecho();
     keypad(stdscr, TRUE);
     curs_set(0);
+    /* getch() returns ERR when no key is waiting, so the game keeps ticking */
     nodelay(stdscr, TRUE);
 
     if (has_colors()) {
@@ -52,12 +53,6 @@ void draw_border(void)
 
     attroff(COLOR_PAIR(3));
 }
-    
-    
-    
-    
-    
-    
     
     
 typedef enum { UP, DOWN, LEFT, RIGHT } Direction;
@@ -138,6 +133,7 @@ void init_game(Game *g)
 void draw_game(const Game *g)
 
 {
+    // erase(), not clear(): clear() forces a full repaint and flickers
     erase();
     draw_border();
 
@@ -180,7 +176,8 @@ void move_snake(Snake *s, Point head, int grow)
     if (grow && s->length < MAX_LEN)
         s->length++;
 
-    for (int i = s->length - 1; i > 0; i--)
+    // walk tail to head, otherwise body[i-1] is overwritten before it is copied
+        for (int i = s->length - 1; i > 0; i--)
         s->body[i] = s->body[i - 1];
 
     s->body[0] = head;
@@ -204,6 +201,7 @@ void update_game(Game *g)
         g->score += 10;
         if (g->delay > MIN_DELAY)
             g->delay -= 5;
+            // on a full board place_food() would loop forever looking for a free cell
         if (g->snake.length < MAX_LEN)
             place_food(g);
     }
@@ -228,7 +226,7 @@ int main(void)
             if (g.paused) {
                 draw_game(&g);
                 draw_paused();
-                napms(100);
+                napms(100); // keep sleeping or the paused loop spins the CPU
                 continue;
             }
 
@@ -307,6 +305,7 @@ int game_over_screen(const Game *g)
     attroff(COLOR_PAIR(3));
     refresh();
 
+    // block until R or Q; nodelay goes back below for the next game
     nodelay(stdscr, FALSE);
     int ch;
     do {
