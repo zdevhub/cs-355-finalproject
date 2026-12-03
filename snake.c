@@ -151,3 +151,41 @@ void update_game(Game *g)
             place_food(g);
     }
 }
+
+////// Main loop and input handling //////
+
+int main(void)
+{
+    srand((unsigned)time(NULL));
+    init_screen();
+
+    Game g;
+    int play = 1;
+
+    while (play) {
+        init_game(&g);
+
+        while (!g.game_over && !g.quit) {
+            handle_input(&g);
+
+            if (g.paused) {
+                draw_game(&g);
+                draw_paused();
+                napms(100);
+                continue;
+            }
+
+            update_game(&g);
+            draw_game(&g);
+            napms(g.delay);
+        }
+
+        if (g.quit)
+            play = 0;
+        else
+            play = game_over_screen(&g);
+    }
+
+    close_screen();
+    return 0;
+}
