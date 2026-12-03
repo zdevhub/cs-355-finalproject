@@ -9,8 +9,7 @@
 #define START_DELAY 150   /* ms per tick */
 #define MIN_DELAY   50
 
-int main(){
-    
+
     void init_screen(void)
 {
     initscr();
