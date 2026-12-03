@@ -83,7 +83,37 @@ int hits_self(const Snake *s, Point p, int grow)
     return 0;
 }
 
-    
+void draw_paused(void)
+{
+    attron(COLOR_PAIR(3) | A_BOLD);
+    mvprintw(BOARD_H / 2 + 1, BOARD_W / 2 - 2, "PAUSED");
+    attroff(COLOR_PAIR(3) | A_BOLD);
+    refresh();
+}
+
+int game_over_screen(const Game *g)
+{
+    int row = BOARD_H / 2;
+    int col = BOARD_W / 2 - 8;
+
+    attron(COLOR_PAIR(2) | A_BOLD);
+    mvprintw(row,     col, "    GAME OVER     ");
+    attroff(COLOR_PAIR(2) | A_BOLD);
+    attron(COLOR_PAIR(3));
+    mvprintw(row + 1, col, "  Final score: %-3d", g->score);
+    mvprintw(row + 2, col, " R restart  Q quit");
+    attroff(COLOR_PAIR(3));
+    refresh();
+
+    nodelay(stdscr, FALSE);
+    int ch;
+    do {
+        ch = getch();
+    } while (ch != 'r' && ch != 'R' && ch != 'q' && ch != 'Q');
+    nodelay(stdscr, TRUE);
+
+    return (ch == 'r' || ch == 'R');
+}
    
     return 0;
 }
