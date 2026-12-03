@@ -1,7 +1,6 @@
 #include <stdio.h>
-
-
-int main(){
+#include <stdlib.h>
+#include <time.h>
     
     void init_screen(void)
 {
@@ -113,7 +112,4 @@ int game_over_screen(const Game *g)
     nodelay(stdscr, TRUE);
 
     return (ch == 'r' || ch == 'R');
-}
-   
-    return 0;
 }
